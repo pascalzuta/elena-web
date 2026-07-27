@@ -39,12 +39,35 @@ npm test           # build + smoke tests (Node's built-in test runner)
 ## Project layout
 
 ```
-index.html          # single page (entry point)
-src/main.js         # wires the UI to the advice data
-src/advice.js       # advice content + pure logic (unit-tested)
-src/style.css       # styles (clay/grass tennis palette)
-test/smoke.test.js  # verifies build output + advice logic
+index.html              # homepage (entry point)
+reset/index.html        # ebook storefront: "The Mental Game Reset" (/reset/)
+src/main.js             # wires the UI to the advice data
+src/advice.js           # advice content + pure logic (unit-tested)
+src/style.css           # styles (clay/grass tennis palette)
+src/reset.css           # storefront-only styles (same palette)
+src/reset.js            # storefront wiring: CTA tracking, checkout, opt-in
+src/storefront.js       # storefront config + pure funnel helpers (unit-tested)
+vite.config.js          # multi-page build (adds /reset/)
+test/smoke.test.js      # verifies build output + advice logic
+test/storefront.test.js # funnel helpers + compliance/launch-gate guards
 ```
+
+## Storefront (/reset) — pre-launch state
+
+The storefront ships **dark** until the launch gate in the FIR-9 brief (§0)
+is met and the founder approves. Three things flip it live, all in one place:
+
+1. `STOREFRONT.checkoutUrl` in `src/storefront.js` — replace `{{CHECKOUT_URL}}`
+   with the real Lemon Squeezy hosted-checkout URL (founder-approved account).
+   Until then the buy button is inert (no invented URLs).
+2. `STOREFRONT.launchLive` in `src/storefront.js` — `true` links the storefront
+   from the homepage.
+3. Remove the `<meta name="robots" content="noindex">` in `reset/index.html`.
+
+`{{COPY:...}}` slots in `reset/index.html` are filled by the Head of Content
+(FIR-22). The not-medical-advice disclosure in the footer is **verbatim per
+the monetization brief §5 — do not edit it**; `test/storefront.test.js`
+enforces it, the tracked CTAs, and the unfilled-placeholder guarantees.
 
 ## Key decisions
 

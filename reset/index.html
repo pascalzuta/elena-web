@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- Launch gate (FIR-9 brief §0): remove this noindex when the founder
+         approves the hard launch and STOREFRONT.launchLive flips to true. -->
+    <meta name="robots" content="noindex" />
+    <meta
+      name="description"
+      content="The Mental Game Reset — a 30-day between-points thinking practice from Elena. Coaching and reflection, not medical advice."
+    />
+    <title>The Mental Game Reset — Elena</title>
+    <link rel="stylesheet" href="/src/style.css" />
+    <link rel="stylesheet" href="/src/reset.css" />
+  </head>
+  <body>
+    <!--
+      Ebook storefront (/reset), ported from elena-storefront/index.html (FIR-23).
+      {{COPY:...}} slots are filled by the Head of Content (FIR-22) — leave the
+      markers intact until real copy lands. Funnel structure, tracked CTAs, and
+      the disclosure footer are locked by the brief on FIR-9; the disclosure
+      text is verbatim and non-negotiable.
+    -->
+    <header class="site-header">
+      <a class="wordmark" href="/" data-cta="reset-wordmark">Elena</a>
+    </header>
+
+    <main>
+      <section class="hero storefront-hero">
+        <p class="kicker">A 30-day practice from Elena</p>
+        <h1>The Mental Game Reset</h1>
+        <p class="tagline">
+          <span class="slot">{{COPY:HERO_SUBHEAD — 1–2 sentences, Elena's voice: the between-points reset, for everyday life. No health-outcome claims.}}</span>
+        </p>
+        <p>
+          <a class="cta" href="#buy" data-cta="hero">Get the workbook — <span class="price">$19</span></a>
+        </p>
+      </section>
+
+      <section class="storefront-section">
+        <h2>What it is</h2>
+        <p class="slot">{{COPY:PREMISE — Elena explains the pro-tennis between-points routine (breath → reset → refocus) turned into a daily practice. Coaching/reflection framing only.}}</p>
+        <div class="card-grid">
+          <div class="card">
+            <h3>The routine</h3>
+            <p class="slot">{{COPY: what the reset is}}</p>
+          </div>
+          <div class="card">
+            <h3>30 days</h3>
+            <p class="slot">{{COPY: one prompt a day}}</p>
+          </div>
+          <div class="card">
+            <h3>On your phone</h3>
+            <p class="slot">{{COPY: read/use anywhere + printable reset card}}</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="storefront-section">
+        <h2>What's inside</h2>
+        <ul class="inside">
+          <li><span class="slot">{{COPY: chapter/benefit 1}}</span></li>
+          <li><span class="slot">{{COPY: chapter/benefit 2}}</span></li>
+          <li><span class="slot">{{COPY: chapter/benefit 3}}</span></li>
+          <li><span class="slot">{{COPY: the printable one-page reset card}}</span></li>
+        </ul>
+      </section>
+
+      <section class="storefront-section">
+        <h2>Who it's for</h2>
+        <blockquote class="testimonial">
+          <span class="slot">{{COPY: testimonial or "who this is for" — supportive, never fear-based. Add real quotes only after soft launch.}}</span>
+          <cite>— placeholder, replace with a real early reader</cite>
+        </blockquote>
+      </section>
+
+      <section class="storefront-section" id="buy">
+        <div class="buybox">
+          <p class="amount"><s>$29</s>$19</p>
+          <p>Instant download · PDF workbook + printable reset card</p>
+          <p class="buy-cta">
+            <!-- href is wired by reset.js from STOREFRONT.checkoutUrl; while the
+                 {{CHECKOUT_URL}} placeholder is unfilled the button stays inert. -->
+            <a class="cta" href="#buy" data-cta="buybox" data-checkout>Buy now — $19</a>
+          </p>
+          <p class="fine" id="checkout-note" hidden>
+            Checkout opens at launch — the payment account is being set up.
+          </p>
+          <p class="fine">
+            Secure checkout by our payment provider (Merchant of Record — handles
+            tax/VAT). 7-day refund policy.
+          </p>
+        </div>
+
+        <div class="lead-magnet">
+          <p class="fine">
+            Not ready?
+            <a href="#day1" id="lead-magnet-toggle" data-cta="lead-magnet">Get Day 1 free by email →</a>
+          </p>
+          <form id="day1-form" hidden aria-label="Get Day 1 free by email">
+            <label for="day1-email">Your email</label>
+            <input id="day1-email" type="email" required placeholder="you@example.com" autocomplete="email" />
+            <button type="submit" data-cta="lead-magnet-submit">Send me Day 1</button>
+          </form>
+          <p class="fine" id="day1-note" hidden aria-live="polite"></p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <!-- Disclosure required by the brief (§5) — keep verbatim. -->
+      <div class="disclosure">
+        <strong>A note on scope.</strong> The Mental Game Reset is a coaching and self-reflection resource, not medical or
+        psychological treatment. It does not diagnose, treat, or cure any condition. If you're struggling, please reach out
+        to a qualified professional.
+      </div>
+      <p>&copy; 2026 Elena. Play the ball, not the opponent.</p>
+    </footer>
+
+    <script type="module" src="/src/reset.js"></script>
+  </body>
+</html>
