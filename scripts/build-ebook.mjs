@@ -16,14 +16,20 @@ import { BOOK } from "./ebook-content.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 
-// ── Brand palette (matches src/style.css) ────────────────────────────────────
-const INK = [0.13, 0.15, 0.12];
-const CLAY = [0.769, 0.333, 0.176];
-const GRASS = [0.18, 0.42, 0.247];
-const MUTED = [0.42, 0.45, 0.39];
-const PAPER = [0.98, 0.969, 0.949];
-const BOX = [0.941, 0.925, 0.886];
-const LINE = [0.894, 0.878, 0.847];
+// ── Brand palette (mirrors DESIGN.md / src/style.css) ─────────────────────────
+// "Wimbledon, not a sports bar": lawn-green + purple on warm ivory, gold
+// hairline accents. GRASS = green (primary), CLAY repurposed to GOLD (hairline
+// rules, small-caps labels, accent bars), PURPLE the secondary anchor. Keeping
+// the GRASS/CLAY names avoids churn in the drawing code below.
+const INK = [0.118, 0.141, 0.11]; // #1E241C
+const GRASS = [0.043, 0.267, 0.161]; // #0B4429 lawn green
+const GREEN_DEEP = [0.031, 0.184, 0.114]; // #082F1D
+const PURPLE = [0.243, 0.118, 0.357]; // #3E1E5B
+const CLAY = [0.69, 0.553, 0.298]; // #B08D4C gold — the accent thread
+const MUTED = [0.42, 0.388, 0.341]; // #6B6357
+const PAPER = [0.98, 0.965, 0.925]; // #FAF6EC ivory ground
+const BOX = [0.949, 0.918, 0.847]; // #F2EAD8 warm cream panel
+const LINE = [0.847, 0.788, 0.651]; // #D8C9A6 gold-soft hairline
 const WHITE = [1, 1, 1];
 
 // ── Page geometry — narrow, phone-readable workbook ──────────────────────────
@@ -243,39 +249,43 @@ function measureBlock(blockOrRuns, size, leading, maxWidth) {
 // Build the document
 // ═════════════════════════════════════════════════════════════════════════════
 
-// ── Cover ────────────────────────────────────────────────────────────────────
+// ── Cover — a championship-programme masthead over ivory ─────────────────────
 newPage();
-rect(0, 0, PW, 150, { fill: GRASS });
-text(MARGIN, 70, "ELENA", { font: FONT.sans, size: 15, color: WHITE });
-line(MARGIN, 88, MARGIN + 34, 88, [1, 1, 1], 2);
-text(MARGIN, 112, "Life advice, derived from tennis.", { font: FONT.italic, size: 11, color: [0.92, 0.95, 0.9] });
+// Green masthead band with the Elena wordmark and a gold hairline monogram.
+rect(0, 0, PW, 132, { fill: GRASS });
+text(MARGIN, 66, "ELENA", { font: FONT.bold, size: 17, color: WHITE });
+line(MARGIN, 80, MARGIN + 38, 80, CLAY, 1);
+text(MARGIN, 104, "Life advice, derived from tennis.", { font: FONT.italic, size: 11, color: [0.9, 0.94, 0.9] });
+// Understated gold hairline ring (a ball abstracted to a monogram), not a gimmick.
+circle(PW - MARGIN - 22, 66, 21, { stroke: CLAY, lineWidth: 1 });
+line(PW - MARGIN - 43, 66, PW - MARGIN - 1, 66, CLAY, 0.6);
 
-// Tennis-ball accent.
-circle(PW - MARGIN - 26, 60, 26, { fill: CLAY });
-setStroke(WHITE);
-op("1.2 w");
-op(`${fmt(PW - MARGIN - 44)} ${fmt(Y(48))} m ${fmt(PW - MARGIN - 8)} ${fmt(Y(72))} l S`);
+// Small-caps kicker + centered gold "baseline" rule.
+textCentered(PW / 2, 236, "A 30-DAY BETWEEN-POINTS PRACTICE", { font: FONT.sans, size: 9, color: CLAY });
+line(PW / 2 - 20, 252, PW / 2 + 20, 252, CLAY, 1);
 
 // Title block.
-let ty = 300;
+let ty = 306;
 for (const part of ["The Mental", "Game Reset"]) {
-  textCentered(PW / 2, ty, part, { font: FONT.bold, size: 40, color: INK });
-  ty += 46;
+  textCentered(PW / 2, ty, part, { font: FONT.bold, size: 42, color: INK });
+  ty += 48;
 }
-ty += 8;
-textCentered(PW / 2, ty, BOOK.subtitle, { font: FONT.italic, size: 15, color: MUTED });
+ty += 14;
+textCentered(PW / 2, ty, BOOK.subtitle, { font: FONT.italic, size: 15, color: PURPLE });
 
-// Free-preview pill.
-const pillW = 168;
+// Edition pill — purple anchor, ivory text.
+const pillW = 176;
 const pillX = PW / 2 - pillW / 2;
-rect(pillX, 420, pillW, 30, { fill: CLAY });
-textCentered(PW / 2, 439, BOOK.edition.toUpperCase(), { font: FONT.sans, size: 11, color: WHITE });
+rect(pillX, 430, pillW, 30, { fill: PURPLE });
+textCentered(PW / 2, 449, BOOK.edition.toUpperCase(), { font: FONT.sans, size: 10, color: WHITE });
 
 // Promise on the cover.
-cursor = 490;
+cursor = 500;
 paragraph(BOOK.promise, { size: 12.5, leading: 19, color: INK, gap: 0 });
 
-textCentered(PW / 2, PH - 46, "elena · the between-points routine", { font: FONT.roman, size: 9.5, color: MUTED });
+// Footer hairline + wordline.
+line(MARGIN, PH - 60, PW - MARGIN, PH - 60, LINE, 0.75);
+textCentered(PW / 2, PH - 44, "elena · the between-points routine", { font: FONT.roman, size: 9.5, color: MUTED });
 
 // ── Front matter: scope / disclosure ─────────────────────────────────────────
 newPage();
@@ -289,14 +299,18 @@ for (const p of BOOK.scope.body) paragraph(p, { size: 11.5, leading: 17, color: 
 // ── Chapters ─────────────────────────────────────────────────────────────────
 for (const ch of BOOK.chapters) {
   newPage();
-  cursor = CONTENT_TOP + 10;
-  text(MARGIN, cursor, ch.movement.toUpperCase(), { font: FONT.sans, size: 9.5, color: CLAY });
-  cursor += 30;
-  text(MARGIN, cursor, ch.day, { font: FONT.sans, size: 11, color: MUTED });
-  cursor += 30;
+  // Programme-style top hairline framing the movement/day header.
+  line(MARGIN, CONTENT_TOP, PW - MARGIN, CONTENT_TOP, LINE, 0.75);
+  cursor = CONTENT_TOP + 22;
+  // Movement (gold small-caps) and day sit on one baseline, left and right.
+  text(MARGIN, cursor, ch.movement.toUpperCase(), { font: FONT.sans, size: 9, color: CLAY });
+  const dayLabel = ch.day.toUpperCase();
+  const dayW = runWidth(dayLabel, 9, FONT.sans);
+  text(PW - MARGIN - dayW, cursor, dayLabel, { font: FONT.sans, size: 9, color: MUTED });
+  cursor += 34;
   // Title (may wrap).
-  paragraph([{ t: ch.title, b: true }], { size: 24, leading: 28, color: INK, gap: 10 });
-  line(MARGIN, cursor, MARGIN + 40, cursor, CLAY, 2);
+  paragraph([{ t: ch.title, b: true }], { size: 25, leading: 29, color: INK, gap: 10 });
+  line(MARGIN, cursor, MARGIN + 40, cursor, CLAY, 1);
   cursor += 18;
 
   for (const block of ch.blocks) {

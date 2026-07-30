@@ -1,10 +1,37 @@
+/* ─────────────────────────────────────────────────────────────────────────────
+   Elena — shared styles. Design system: DESIGN.md ("Wimbledon, not a sports
+   bar"). Deep tennis-lawn green + rich purple on warm ivory, gold hairline
+   accents, classical serif type. Tokens here are the single source of truth for
+   the site; reset.css reuses them and the PDF typesetter mirrors them.
+   ──────────────────────────────────────────────────────────────────────────── */
 :root {
-  --clay: #c4552d;
-  --grass: #2e6b3f;
-  --line-white: #faf7f2;
-  --ink: #22271f;
-  --muted: #6b7263;
-  font-family: Georgia, "Times New Roman", serif;
+  /* Anchors */
+  --green: #0b4429;
+  --green-deep: #082f1d;
+  --purple: #3e1e5b;
+  --purple-soft: #5a3a78;
+  /* Grounds */
+  --ivory: #faf6ec;
+  --cream: #fffdf7;
+  /* Accents */
+  --gold: #b08d4c;
+  --gold-soft: #d8c9a6;
+  /* Type */
+  --ink: #1e241c;
+  --muted: #6b6357;
+
+  /* Back-compat aliases (older rules / any stray references) */
+  --grass: var(--green);
+  --clay: var(--gold);
+  --line-white: var(--ivory);
+
+  --font-display: "Playfair Display", Georgia, "Times New Roman", serif;
+  --font-body: "EB Garamond", Georgia, "Times New Roman", serif;
+
+  --measure: 42rem;
+
+  font-family: var(--font-body);
+  color-scheme: light;
 }
 
 * {
@@ -14,80 +41,141 @@
 body {
   margin: 0;
   color: var(--ink);
-  background: var(--line-white);
-  line-height: 1.6;
+  background: var(--ivory);
+  font-family: var(--font-body);
+  font-size: 1.125rem;
+  line-height: 1.68;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
+/* ── Header: a quiet championship-programme masthead ──────────────────────── */
 .site-header {
-  padding: 1.25rem 2rem;
-  border-bottom: 3px solid var(--grass);
+  padding: 1.5rem 2rem 1.25rem;
+  text-align: center;
+  background: var(--ivory);
+  border-bottom: 1px solid var(--gold-soft);
 }
 
 .wordmark {
-  font-size: 1.5rem;
-  font-weight: bold;
-  letter-spacing: 0.06em;
-  color: var(--grass);
+  display: inline-block;
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--green);
+  text-decoration: none;
+  padding-bottom: 0.3rem;
+  border-bottom: 1px solid var(--gold);
 }
 
 main {
-  max-width: 42rem;
+  max-width: var(--measure);
   margin: 0 auto;
-  padding: 3rem 1.5rem;
+  padding: 3.5rem 1.5rem;
+}
+
+/* ── Hero ──────────────────────────────────────────────────────────────────── */
+.hero {
+  text-align: center;
 }
 
 .hero h1 {
-  font-size: 2.25rem;
-  line-height: 1.2;
-  margin: 0 0 1rem;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(2.4rem, 6vw, 3.4rem);
+  line-height: 1.14;
+  letter-spacing: -0.005em;
+  margin: 0 0 1.25rem;
+  color: var(--ink);
 }
 
 .tagline {
   color: var(--muted);
-  font-size: 1.125rem;
-  margin: 0 0 3rem;
+  font-size: 1.2rem;
+  line-height: 1.6;
+  max-width: 34rem;
+  margin: 0 auto 3rem;
 }
 
+/* Homepage promo (injected by main.js when the funnel is live). */
+.home-promo {
+  margin-top: 2rem;
+}
+
+.home-promo a {
+  display: inline-block;
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  letter-spacing: 0.02em;
+  color: var(--purple);
+  text-decoration: none;
+  padding: 0.6rem 1.4rem;
+  border: 1px solid var(--gold-soft);
+  border-radius: 2px;
+  background: var(--cream);
+  transition: border-color 0.18s ease, color 0.18s ease;
+}
+
+.home-promo a:hover {
+  color: var(--green);
+  border-color: var(--gold);
+}
+
+/* ── Advice card (homepage) — purple as the accent guest ──────────────────── */
 .advice-card {
-  background: white;
-  border: 1px solid #e4e0d8;
-  border-left: 4px solid var(--clay);
-  border-radius: 6px;
-  padding: 1.5rem 2rem;
+  background: var(--cream);
+  border: 1px solid var(--gold-soft);
+  border-top: 3px solid var(--purple);
+  border-radius: 3px;
+  padding: 2rem 2.25rem 1.75rem;
+  text-align: center;
 }
 
 .advice-card h2 {
-  margin: 0 0 0.75rem;
-  font-size: 0.875rem;
+  margin: 0 0 1rem;
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.2em;
   color: var(--muted);
 }
 
 .advice-card blockquote {
-  margin: 0 0 1.25rem;
-  font-size: 1.25rem;
+  margin: 0 0 1.75rem;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  line-height: 1.35;
   font-style: italic;
+  color: var(--ink);
 }
 
 .advice-card button {
-  font: inherit;
-  font-size: 0.9375rem;
-  padding: 0.5rem 1.25rem;
-  border: none;
-  border-radius: 4px;
-  background: var(--grass);
-  color: var(--line-white);
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 0.65rem 1.6rem;
+  border: 1px solid var(--green);
+  border-radius: 2px;
+  background: var(--green);
+  color: var(--ivory);
   cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease;
 }
 
 .advice-card button:hover {
-  background: #24552f;
+  background: var(--green-deep);
+  border-color: var(--gold);
 }
 
+/* ── Footer ────────────────────────────────────────────────────────────────── */
 .site-footer {
   text-align: center;
   color: var(--muted);
-  font-size: 0.875rem;
-  padding: 2rem 1.5rem;
+  font-size: 0.9rem;
+  padding: 2.5rem 1.5rem 3rem;
+  margin-top: 2rem;
+  border-top: 1px solid var(--gold-soft);
 }
