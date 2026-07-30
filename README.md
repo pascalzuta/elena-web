@@ -52,22 +52,43 @@ test/smoke.test.js      # verifies build output + advice logic
 test/storefront.test.js # funnel helpers + compliance/launch-gate guards
 ```
 
-## Storefront (/reset) — pre-launch state
+## Storefront (/reset) — free download funnel
 
-The storefront ships **dark** until the launch gate in the FIR-9 brief (§0)
-is met and the founder approves. Three things flip it live, all in one place:
+v1 is a **free** download funnel (FIR-68): no payment, no checkout, no card
+data. Success = somebody downloads the ebook, so the download click is the one
+conversion event.
 
-1. `STOREFRONT.checkoutUrl` in `src/storefront.js` — replace `{{CHECKOUT_URL}}`
-   with the real Lemon Squeezy hosted-checkout URL (founder-approved account).
-   Until then the buy button is inert (no invented URLs).
-2. `STOREFRONT.launchLive` in `src/storefront.js` — `true` links the storefront
-   from the homepage.
-3. Remove the `<meta name="robots" content="noindex">` in `reset/index.html`.
+- **Primary action:** "Get the free book" → serves the ebook PDF. Every
+  download link is built by `buildDownloadUrl` (`src/storefront.js`) with a
+  `ref` + inbound UTM query, so downloads are attributable. `src/reset.js`
+  fires a first-party event on click (`console.log`, and a same-origin
+  `navigator.sendBeacon` when `STOREFRONT.beaconUrl` is set — no third-party
+  trackers). Tracking never blocks the download.
+- **Optional email:** the "notify me" field is collapsed by default and is
+  **never** a wall — the book downloads with or without it. It posts to
+  `STOREFRONT.emailOptInUrl` once the `{{EMAIL_OPTIN_URL}}` placeholder is
+  wired; until then it says so honestly.
+- **Copy** is filled from the `sales-page-copy` doc (FIR-24). The
+  not-medical-advice disclosure in the footer is **verbatim per the
+  monetization brief §5 — do not edit it**; `test/storefront.test.js` enforces
+  it, the tracked CTAs, the download hook, and the served PDF.
+- **Launch gate:** `STOREFRONT.launchLive` is `true` (FIR-68 is the founder's
+  go-live authorization) — it links the storefront from the homepage — and the
+  page is indexable (the `noindex` meta was removed).
 
-`{{COPY:...}}` slots in `reset/index.html` are filled by the Head of Content
-(FIR-22). The not-medical-advice disclosure in the footer is **verbatim per
-the monetization brief §5 — do not edit it**; `test/storefront.test.js`
-enforces it, the tracked CTAs, and the unfilled-placeholder guarantees.
+### The ebook PDF
+
+`npm run build:ebook` typesets `scripts/ebook-content.mjs` into
+`public/the-mental-game-reset.pdf` (Vite copies it to the site root as the
+download). It's a **zero-dependency** PDF writer (`scripts/build-ebook.mjs`)
+using the standard Type1 fonts — deterministic output, no font files. `npm run
+build` runs it automatically.
+
+`ebook-content.mjs` is the **swap point** for the manuscript: it currently
+carries the front matter, the publish-ready Day 1 chapter (the free preview),
+the printable Reset Card, and the loop-back page. When the full manuscript
+lands, replace/extend the `chapters` array and re-run — the typesetter and
+download path don't change.
 
 ## Key decisions
 
@@ -77,6 +98,13 @@ enforces it, the tracked CTAs, and the unfilled-placeholder guarantees.
    array so it can migrate to a CMS/API without rewriting the UI.
 3. **Node's built-in test runner** instead of a test framework — one less
    dependency; the smoke test builds the site and asserts the output is sane.
-4. **No deployment configured yet.** Hosting choice (even free-tier) involves
-   creating an external account, which per company policy goes to the CEO
-   first.
+4. **Deploy is a static-host drop.** `npm run build` emits `dist/` — plain
+   static files deployable to any host. Two paths:
+   - **Root host** (Netlify/Cloudflare Pages, a user GitHub Pages site): the
+     default `npm run build` (base `/`) is ready as-is.
+   - **Subpath host** (project GitHub Pages at `/<repo>/`): build with
+     `VITE_BASE=/<repo>/ npm run build`. Asset paths, internal links (relative)
+     and the download (`import.meta.env.BASE_URL`-aware) all follow the base.
+
+   Going public still requires a founder-owned hosting account (per company
+   policy), so the final publish step is founder-authorized (FIR-68).

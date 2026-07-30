@@ -8,10 +8,12 @@ rememberUtm(location.search, sessionStorage);
 // homepage once the founder flips STOREFRONT.launchLive.
 if (STOREFRONT.launchLive) {
   const promo = document.createElement("p");
+  promo.className = "home-promo";
   const link = document.createElement("a");
-  link.href = "/reset/";
+  // Relative so it resolves under any deploy base (/ or a subpath).
+  link.href = "reset/";
   link.dataset.cta = "home-hero";
-  link.textContent = "New: The Mental Game Reset — a 30-day workbook →";
+  link.textContent = "New — free: The Mental Game Reset, a 30-day practice →";
   promo.appendChild(link);
   document.querySelector(".hero").appendChild(promo);
 }

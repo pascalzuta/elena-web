@@ -1,73 +1,88 @@
 import {
   STOREFRONT,
-  buildCheckoutUrl,
+  buildDownloadUrl,
   ctaEvent,
+  downloadEvent,
   isPlaceholder,
   rememberUtm,
 } from "./storefront.js";
 
 const utm = rememberUtm(location.search, sessionStorage);
 
-// Every CTA click is attributable (scorecard rule: no untracked links).
-// Swap console.log for the real analytics transport when tooling lands.
+// Resolve the free-download link against the deploy base so it works whether
+// the site is served from / or a subpath (e.g. project GitHub Pages).
+const base = import.meta.env.BASE_URL || "/";
+const downloadHref = buildDownloadUrl(
+  base + STOREFRONT.downloadPath,
+  "storefront_download",
+  utm,
+);
+
+// Every download button gets the tracked, attributable link (no untracked
+// links — scorecard rule). The PDF is a static file; the ref/UTM query is
+// harmless to the file and lets us attribute the conversion.
+document.querySelectorAll("a[data-download]").forEach((el) => {
+  if (downloadHref) el.href = downloadHref;
+});
+
+// Every CTA click is attributable. Swap console.log for the real analytics
+// transport when tooling lands.
 document.querySelectorAll("[data-cta]").forEach((el) => {
   el.addEventListener("click", () => {
     console.log("cta_click", ctaEvent(el.dataset.cta, utm));
   });
 });
 
-// Buy buttons point at the hosted Lemon Squeezy checkout with ref + UTM
-// passed through. While {{CHECKOUT_URL}} is a placeholder they stay inert
-// and explain themselves instead of navigating to a broken link.
-const checkoutNote = document.getElementById("checkout-note");
-document.querySelectorAll("a[data-checkout]").forEach((el) => {
-  const href = buildCheckoutUrl(
-    STOREFRONT.checkoutUrl,
-    `storefront_${el.dataset.cta}`,
-    utm,
-  );
-  if (href) {
-    el.href = href;
-  } else {
-    el.setAttribute("aria-disabled", "true");
-    el.addEventListener("click", (event) => {
-      event.preventDefault();
-      checkoutNote.hidden = false;
-    });
-  }
+// The download is the conversion event — count it first-party. This runs on
+// click and NEVER blocks or delays the download (sendBeacon is fire-and-forget;
+// the browser proceeds to the file regardless).
+document.querySelectorAll("a[data-download]").forEach((el) => {
+  el.addEventListener("click", () => {
+    const payload = downloadEvent(el.dataset.cta, utm);
+    try {
+      if (!isPlaceholder(STOREFRONT.beaconUrl) && navigator.sendBeacon) {
+        navigator.sendBeacon(STOREFRONT.beaconUrl, JSON.stringify(payload));
+      }
+    } catch {
+      /* never let tracking break a download */
+    }
+    console.log("download", payload);
+  });
 });
 
-// "Day 1 free" opt-in for non-buyers. Buyer emails come from the checkout
-// platform; this form only feeds the pre-launch interest list.
-const toggle = document.getElementById("lead-magnet-toggle");
-const form = document.getElementById("day1-form");
-const note = document.getElementById("day1-note");
+// Optional email capture ("notify me / send the printable card"). This is a
+// nice-to-have that lives entirely apart from the download — it is never a wall.
+const toggle = document.getElementById("optin-toggle");
+const form = document.getElementById("optin-form");
+const note = document.getElementById("optin-note");
 
-toggle.addEventListener("click", (event) => {
-  event.preventDefault();
-  form.hidden = false;
-  document.getElementById("day1-email").focus();
-});
+if (toggle && form) {
+  toggle.addEventListener("click", (event) => {
+    event.preventDefault();
+    form.hidden = false;
+    document.getElementById("optin-email").focus();
+  });
 
-form.addEventListener("submit", async (event) => {
-  event.preventDefault();
-  const email = document.getElementById("day1-email").value.trim();
-  if (isPlaceholder(STOREFRONT.emailOptInUrl)) {
-    // Be honest pre-launch: nothing is sent while the endpoint is unwired.
-    note.textContent =
-      "The Day 1 email opens with the launch — your address wasn't sent anywhere yet. Check back soon.";
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const email = document.getElementById("optin-email").value.trim();
+    if (isPlaceholder(STOREFRONT.emailOptInUrl)) {
+      // Be honest pre-wiring: nothing is sent while the endpoint is unset.
+      note.textContent =
+        "Thanks — the email list opens with launch. Your address wasn't sent anywhere yet. The book above is already yours to download.";
+      note.hidden = false;
+      return;
+    }
+    try {
+      await fetch(STOREFRONT.emailOptInUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, ...utm }),
+      });
+      note.textContent = "Done — you're on the list. (The book is already yours above.)";
+    } catch {
+      note.textContent = "That didn't go through — but the download above still works.";
+    }
     note.hidden = false;
-    return;
-  }
-  try {
-    await fetch(STOREFRONT.emailOptInUrl, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email, ...utm }),
-    });
-    note.textContent = "Done — Day 1 is on its way. Check your inbox.";
-  } catch {
-    note.textContent = "That didn't go through — please try again.";
-  }
-  note.hidden = false;
-});
+  });
+}

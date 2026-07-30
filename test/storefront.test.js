@@ -1,6 +1,7 @@
-// Storefront (/reset) tests: pure funnel helpers plus guards on the built
-// page — the compliance disclosure stays verbatim, CTAs stay tracked, and
-// no real checkout URL or live launch sneaks in before the founder's go.
+// Storefront (/reset) tests — v1 FREE download funnel. Pure funnel helpers plus
+// guards on the built page: the compliance disclosure stays verbatim, CTAs stay
+// tracked, the download is present and countable, no paid-checkout code sneaks
+// back in, and the served ebook PDF is real.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, existsSync, readdirSync } from "node:fs";
@@ -9,8 +10,9 @@ import { fileURLToPath } from "node:url";
 
 import {
   STOREFRONT,
-  buildCheckoutUrl,
+  buildDownloadUrl,
   ctaEvent,
+  downloadEvent,
   extractUtm,
   isPlaceholder,
   rememberUtm,
@@ -24,10 +26,10 @@ const DISCLOSURE =
   "The Mental Game Reset is a coaching and self-reflection resource, not medical or";
 
 test("isPlaceholder flags {{...}} slots and empty values", () => {
-  assert.equal(isPlaceholder("{{CHECKOUT_URL}}"), true);
+  assert.equal(isPlaceholder("{{EMAIL_OPTIN_URL}}"), true);
   assert.equal(isPlaceholder(""), true);
   assert.equal(isPlaceholder(undefined), true);
-  assert.equal(isPlaceholder("https://elena.lemonsqueezy.com/buy/abc"), false);
+  assert.equal(isPlaceholder("the-mental-game-reset.pdf"), false);
 });
 
 test("extractUtm keeps only utm_* params", () => {
@@ -35,18 +37,19 @@ test("extractUtm keeps only utm_* params", () => {
   assert.deepEqual(utm, { utm_source: "ig", utm_campaign: "reset" });
 });
 
-test("buildCheckoutUrl passes ref and UTM through, never a placeholder", () => {
-  assert.equal(buildCheckoutUrl("{{CHECKOUT_URL}}", "storefront_buybox"), null);
+test("buildDownloadUrl passes ref and UTM through a relative path, never a placeholder", () => {
+  assert.equal(buildDownloadUrl("{{DOWNLOAD}}", "storefront_download"), null);
 
-  const href = buildCheckoutUrl(
-    "https://elena.lemonsqueezy.com/buy/abc",
-    "storefront_buybox",
-    { utm_source: "ig", utm_medium: "bio" },
-  );
-  const url = new URL(href);
-  assert.equal(url.searchParams.get("ref"), "storefront_buybox");
-  assert.equal(url.searchParams.get("utm_source"), "ig");
-  assert.equal(url.searchParams.get("utm_medium"), "bio");
+  const href = buildDownloadUrl("/the-mental-game-reset.pdf", "storefront_download", {
+    utm_source: "ig",
+    utm_medium: "bio",
+  });
+  // Relative path preserved (no origin invented), ref + UTM appended.
+  assert.ok(href.startsWith("/the-mental-game-reset.pdf?"));
+  const params = new URLSearchParams(href.split("?")[1]);
+  assert.equal(params.get("ref"), "storefront_download");
+  assert.equal(params.get("utm_source"), "ig");
+  assert.equal(params.get("utm_medium"), "bio");
 });
 
 test("rememberUtm stores inbound UTM and falls back to stored values", () => {
@@ -69,37 +72,64 @@ test("ctaEvent defaults utm_source to direct", () => {
   });
 });
 
-test("launch gate is respected until founder approval", () => {
-  // Flipping this requires the audience threshold + founder sign-off
-  // (FIR-9 brief §0). Update this test alongside that decision.
-  assert.equal(STOREFRONT.launchLive, false);
-  assert.equal(isPlaceholder(STOREFRONT.checkoutUrl), true);
+test("downloadEvent tags the conversion event as a download", () => {
+  assert.deepEqual(downloadEvent("download", { utm_source: "ig" }), {
+    event: "download",
+    cta: "download",
+    utm_source: "ig",
+  });
 });
 
-test("build produced dist/reset/index.html with the funnel intact", () => {
+test("free funnel is live and the download path is real (FIR-68 go-live)", () => {
+  assert.equal(STOREFRONT.launchLive, true);
+  assert.equal(isPlaceholder(STOREFRONT.downloadPath), false);
+});
+
+test("built dist/reset/index.html is a live, filled free funnel", () => {
   const resetPath = join(distDir, "reset", "index.html");
   assert.ok(existsSync(resetPath), "dist/reset/index.html should exist after build");
 
   const html = readFileSync(resetPath, "utf8");
   assert.match(html, /The Mental Game Reset/);
   assert.ok(html.includes(DISCLOSURE), "disclosure footer must stay verbatim");
-  for (const cta of ["hero", "buybox", "lead-magnet"]) {
+
+  // Tracked CTAs (no untracked links) — including the download conversion hook.
+  for (const cta of ["hero", "download", "optin"]) {
     assert.ok(html.includes(`data-cta="${cta}"`), `tracked CTA ${cta} present`);
   }
-  assert.match(html, /\{\{COPY:/, "copy slots stay marked until FIR-22 lands");
-  assert.match(
-    html,
-    /<meta name="robots" content="noindex"/,
-    "pre-launch page stays noindex (remove at launch with the flag)",
-  );
+  assert.match(html, /data-download/, "the download is wired as the conversion event");
+
+  // Copy is filled — no {{...}} slots remain on the page.
+  assert.doesNotMatch(html, /\{\{/, "all copy slots filled, no placeholders left");
+
+  // Free framing, not a price.
+  assert.match(html, /Free/, "download is framed as free");
+  assert.match(html, /no signup required/, "download never gated behind signup");
+
+  // Launched: indexable (noindex removed) and no paid-checkout remnants.
+  assert.doesNotMatch(html, /content="noindex"/, "live page must be indexable");
+  assert.doesNotMatch(html, /\{\{CHECKOUT_URL\}\}/, "no checkout placeholder remains");
+  assert.doesNotMatch(html, /lemonsqueezy/i, "no paid checkout in the free funnel");
 });
 
-test("built assets still carry the checkout placeholder, not a real URL", () => {
+test("built JS carries no invented checkout URL", () => {
   const assetsDir = join(distDir, "assets");
   const js = readdirSync(assetsDir)
     .filter((f) => f.endsWith(".js"))
     .map((f) => readFileSync(join(assetsDir, f), "utf8"))
     .join("\n");
-  assert.match(js, /\{\{CHECKOUT_URL\}\}/, "checkout URL must not be invented");
-  assert.doesNotMatch(js, /lemonsqueezy\.com/, "no hardcoded checkout domain before approval");
+  assert.doesNotMatch(js, /lemonsqueezy\.com/, "no checkout domain in the free funnel");
+  assert.doesNotMatch(js, /\{\{CHECKOUT_URL\}\}/, "no checkout placeholder in the bundle");
+});
+
+test("the free ebook PDF is built and served at the site root", () => {
+  const pdfPath = join(distDir, "the-mental-game-reset.pdf");
+  assert.ok(existsSync(pdfPath), "dist/the-mental-game-reset.pdf should exist after build");
+
+  const buf = readFileSync(pdfPath);
+  assert.equal(buf.subarray(0, 5).toString("latin1"), "%PDF-", "valid PDF header");
+  assert.ok(buf.includes(Buffer.from("%%EOF")), "valid PDF trailer");
+  assert.ok(buf.length > 10_000, "PDF has real typeset content, not a stub");
+  // No unfilled template markers leaked into the artifact.
+  assert.ok(!buf.includes(Buffer.from("{{")), "no placeholder markers in the ebook");
 });

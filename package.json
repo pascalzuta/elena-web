@@ -6,7 +6,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build:ebook": "node scripts/build-ebook.mjs",
+    "build": "npm run build:ebook && vite build",
     "preview": "vite preview",
     "test": "npm run build && node --test \"test/*.test.js\""
   },
