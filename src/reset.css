@@ -1,240 +1,476 @@
-/* Storefront (/reset) styles — extends style.css with the pieces the landing
-   page needs, using the same DESIGN.md tokens: lawn-green + purple on ivory,
-   gold hairline rules, classical serif type, championship-programme small-caps
-   labels. Reskin only — structure, copy, CTAs, and the disclosure are unchanged. */
+/* Storefront (/reset) styles — "The Members' Club" (FIR-86). A deep-green
+   drenched surface (from style.css :root + body) with brass-gold hairlines and
+   two cream "linen" contrast panels (the testimonial and the members' card).
+   Reskin only — the funnel structure, copy, tracked CTAs, and the verbatim
+   disclosure are unchanged; only presentation moves. Reuses the DESIGN.md tokens
+   defined in style.css. */
 
 .site-header .wordmark {
   text-decoration: none;
 }
 
+/* Wider measure than the homepage — the storefront needs room for the triptych
+   and the inset panels. Applies to both <main> blocks on this page. */
+main {
+  max-width: 62rem;
+  padding: 0 2rem;
+}
+
 /* ── Hero ──────────────────────────────────────────────────────────────────── */
 .storefront-hero {
   text-align: center;
-  padding-bottom: 0.5rem;
+  padding: 3.5rem 0 1rem;
 }
 
-/* Small-caps "kicker" — the programme label voice. */
-.kicker {
-  margin: 0 0 1rem;
-  font-family: var(--font-body);
-  font-size: 0.8rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.2em;
-  color: var(--green);
-}
-
-/* Gold hairline under the kicker — a quiet court "baseline" motif. */
-.kicker::after {
-  content: "";
+.storefront-hero .kicker {
   display: block;
-  width: 2.5rem;
-  height: 1px;
-  margin: 0.75rem auto 0;
-  background: var(--gold);
+  margin-bottom: 1.6rem;
 }
 
 .storefront-hero h1 {
   font-family: var(--font-display);
   font-weight: 600;
-  font-size: clamp(2.6rem, 7vw, 3.6rem);
-  line-height: 1.1;
-  margin: 0 0 1.25rem;
+  font-size: clamp(3rem, 7.4vw, 5.2rem);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  margin: 0 auto;
+  max-width: 15ch;
+  color: var(--ivory);
+  text-wrap: balance;
+}
+
+.storefront-hero h1 em {
+  color: var(--gold-bright);
+  font-style: italic;
 }
 
 .storefront-hero .tagline {
-  margin-bottom: 1.75rem;
+  max-width: 35rem;
+  margin: 1.9rem auto 0;
+  font-size: 1.28rem;
+  line-height: 1.64;
+  color: var(--muted-ivory);
+}
+
+.storefront-hero p:has(.cta) {
+  margin: 2.4rem 0 0;
 }
 
 .free-note {
-  margin-top: 1rem;
+  margin-top: 1.3rem;
   text-transform: uppercase;
-  letter-spacing: 0.14em;
-  font-size: 0.78rem;
+  letter-spacing: 0.2em;
+  font-size: 0.74rem;
+  color: var(--gold);
 }
 
-/* ── Buttons — green fill, gold hairline on hover ─────────────────────────── */
+/* ── Buttons — ivory fill with brass edge; deepens to green on hover ──────── */
 .cta {
   display: inline-block;
   font-family: var(--font-body);
-  background: var(--green);
-  color: var(--ivory);
+  font-weight: 600;
+  background: var(--ivory);
+  color: var(--green);
   text-decoration: none;
-  font-size: 0.95rem;
-  letter-spacing: 0.06em;
+  font-size: 0.86rem;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
-  padding: 0.85rem 2rem;
-  border: 1px solid var(--green);
-  border-radius: 2px;
-  transition: background 0.18s ease, border-color 0.18s ease;
+  padding: 1.05rem 2.7rem;
+  border: 1px solid var(--gold-bright);
+  box-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.55);
+  transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
 }
 
 .cta:hover {
-  background: var(--green-deep);
-  border-color: var(--gold);
+  background: var(--gold-bright);
+  color: var(--green-deep);
+  transform: translateY(-1px);
 }
 
 .cta-lg {
-  font-size: 1rem;
-  padding: 1rem 2.5rem;
+  font-size: 0.92rem;
+  padding: 1.15rem 3rem;
 }
 
-/* ── Sections divided by thin gold rules ──────────────────────────────────── */
+/* ── Sections divided by brass hairlines ──────────────────────────────────── */
 .storefront-section {
-  padding: 2.75rem 0;
-  border-top: 1px solid var(--gold-soft);
+  padding: 4.2rem 0;
+  border-top: 1px solid var(--hair);
 }
 
-.storefront-section h2 {
-  font-family: var(--font-display);
-  font-weight: 600;
-  font-size: 1.75rem;
-  line-height: 1.2;
-  margin: 0 0 1.25rem;
-  color: var(--ink);
+.sec-head {
+  text-align: center;
+  margin-bottom: 2.6rem;
 }
 
-.storefront-section > p {
-  margin: 0 0 1rem;
-}
-
-/* ── Card grid ─────────────────────────────────────────────────────────────── */
-.card-grid {
-  display: grid;
-  gap: 1rem;
-  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
-  margin-top: 1.5rem;
-}
-
-.card {
-  background: var(--cream);
-  border: 1px solid var(--gold-soft);
-  border-radius: 3px;
-  padding: 1.5rem 1.6rem;
-}
-
-.card h3 {
-  margin: 0 0 0.6rem;
-  font-family: var(--font-body);
-  font-size: 0.8rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.16em;
-  color: var(--purple);
-}
-
-.card p {
-  margin: 0;
-  color: var(--muted);
-  font-size: 1.02rem;
-  line-height: 1.6;
-}
-
-/* ── "What's inside" list ─────────────────────────────────────────────────── */
-ul.inside {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  display: grid;
-  gap: 0.75rem;
-}
-
-ul.inside li {
-  background: var(--cream);
-  border: 1px solid var(--gold-soft);
-  border-radius: 3px;
-  padding: 1.1rem 1.4rem;
-  display: flex;
-  gap: 0.9rem;
-  align-items: flex-start;
-  line-height: 1.55;
-}
-
-ul.inside li::before {
-  content: "";
-  flex: 0 0 auto;
-  width: 0.5rem;
-  height: 0.5rem;
-  margin-top: 0.55rem;
-  border-radius: 50%;
-  background: var(--gold);
-}
-
-/* ── Testimonial / "who it's for" ─────────────────────────────────────────── */
-.testimonial {
-  margin: 0;
-  background: var(--cream);
-  border: 1px solid var(--gold-soft);
-  border-left: 3px solid var(--purple);
-  border-radius: 3px;
-  padding: 1.5rem 1.75rem;
-  font-family: var(--font-display);
-  font-size: 1.2rem;
-  line-height: 1.5;
-  font-style: italic;
-  color: var(--ink);
-}
-
-.testimonial cite {
+.sec-head .kicker {
   display: block;
-  margin-top: 0.75rem;
-  color: var(--muted);
+  margin-bottom: 0.9rem;
+}
+
+.sec-head h2 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(2rem, 4.2vw, 2.8rem);
+  line-height: 1.08;
+  letter-spacing: -0.012em;
+  margin: 0;
+  color: var(--ivory);
+}
+
+.sec-head .u {
+  width: 3rem;
+  height: 1px;
+  background: var(--gold);
+  margin: 1.1rem auto 0;
+}
+
+.lede {
+  max-width: 40rem;
+  margin: 0 auto;
+  text-align: center;
+  font-size: 1.22rem;
+  line-height: 1.7;
+  color: var(--muted-ivory);
+}
+
+.lede em {
+  color: var(--gold-bright);
+  font-style: italic;
+}
+
+/* ── Triptych — three moves, split by vertical brass hairlines ────────────── */
+.triptych {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0;
+  margin-top: 3.2rem;
+}
+
+.move {
+  padding: 0 2rem;
+  border-left: 1px solid var(--hair);
+}
+
+.move:first-child {
+  border-left: 0;
+  padding-left: 0;
+}
+
+.move:last-child {
+  padding-right: 0;
+}
+
+.move .idx {
+  font-family: var(--font-display);
+  font-style: italic;
+  color: var(--gold-bright);
+  font-size: 1.3rem;
+}
+
+.move h3 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.45rem;
+  line-height: 1.14;
+  color: var(--ivory);
+  margin: 0.45rem 0 0.7rem;
+}
+
+.move p {
+  margin: 0;
+  font-size: 1.04rem;
+  line-height: 1.6;
+  color: var(--muted-ivory);
+}
+
+.move strong {
+  color: var(--gold-bright);
+  font-weight: 600;
+}
+
+@media (max-width: 820px) {
+  .triptych {
+    grid-template-columns: 1fr;
+    gap: 2.1rem;
+  }
+  .move {
+    border-left: 0;
+    padding: 1.5rem 0 0;
+    border-top: 1px solid var(--hair);
+  }
+  .move:first-child {
+    border-top: 0;
+    padding-top: 0;
+  }
+}
+
+/* ── "What's inside" — the order of play ──────────────────────────────────── */
+.order {
+  max-width: 52rem;
+  margin: 0 auto;
+  padding: 0;
+  list-style: none;
+}
+
+.order li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 1.6rem;
+  padding: 1.5rem 0;
+  border-top: 1px solid var(--hair);
+  align-items: start;
+}
+
+.order li:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.order .no {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1.5rem;
+  color: var(--gold-bright);
+  line-height: 1.1;
+}
+
+.order .txt {
+  font-size: 1.1rem;
+  line-height: 1.62;
+  color: var(--muted-ivory);
+}
+
+.order .txt strong {
+  color: var(--ivory);
+  font-weight: 600;
+}
+
+/* ── Testimonial — the ivory linen contrast panel ─────────────────────────── */
+.quote-sec {
+  padding: 4.4rem 2rem;
+}
+
+.quote-wrap {
+  max-width: 62rem;
+  margin: 0 auto;
+}
+
+.linen {
+  position: relative;
+  background: var(--cream);
+  color: var(--ink);
+  border: 1px solid var(--gold);
+  max-width: 52rem;
+  margin: 0 auto;
+  padding: 3.2rem 3rem 3rem;
+  text-align: center;
+  box-shadow: 0 30px 70px -30px rgba(0, 0, 0, 0.55);
+}
+
+.linen .mark {
+  font-family: var(--font-display);
+  font-size: 4.4rem;
+  color: var(--gold);
+  line-height: 0.5;
+  display: block;
+}
+
+.linen .testimonial {
+  margin: 0.6rem 0 0;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-style: italic;
+  font-size: clamp(1.35rem, 2.6vw, 1.8rem);
+  line-height: 1.4;
+  color: var(--green);
+  border: 0;
+  padding: 0;
+  background: none;
+}
+
+.linen .testimonial strong {
+  color: var(--purple);
+  font-weight: 600;
+  font-style: normal;
+}
+
+.linen cite {
+  display: block;
+  margin-top: 1.5rem;
   font-family: var(--font-body);
   font-style: normal;
-  font-size: 0.85rem;
-  letter-spacing: 0.02em;
+  font-size: 0.74rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--muted-ink);
 }
 
-/* ── Free-download box — the centrepiece panel ────────────────────────────── */
-.getbox {
-  text-align: center;
-  background: var(--cream);
-  border: 1px solid var(--gold-soft);
-  border-top: 3px solid var(--green);
-  border-radius: 3px;
-  padding: 2.5rem 1.75rem;
+/* ── About — a framed plate beside the coach's story ──────────────────────── */
+.about {
+  display: grid;
+  grid-template-columns: 1fr 1.7fr;
+  gap: 3.2rem;
+  align-items: start;
+  max-width: 56rem;
+  margin: 0 auto;
 }
 
-.getbox .amount {
+.plate {
+  aspect-ratio: 4 / 5;
+  border: 1px solid var(--gold);
+  padding: 0.5rem;
+  background: linear-gradient(160deg, #0f5836, #062215);
+}
+
+.plate .inner {
+  width: 100%;
+  height: 100%;
+  border: 1px solid var(--hair);
+  display: flex;
+  align-items: flex-end;
+  padding: 1.2rem;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 24px,
+    rgba(196, 162, 94, 0.1) 24px,
+    rgba(196, 162, 94, 0.1) 25px
+  );
+}
+
+.plate span {
   font-family: var(--font-display);
-  font-size: 3rem;
-  font-weight: 600;
+  font-style: italic;
+  color: var(--gold-bright);
+  font-size: 1rem;
+}
+
+.about-body p {
+  margin: 0;
+  font-size: 1.12rem;
+  line-height: 1.66;
+  color: var(--muted-ivory);
+}
+
+.about-body em {
+  color: var(--gold-bright);
+}
+
+@media (max-width: 820px) {
+  .about {
+    grid-template-columns: 1fr;
+    gap: 1.8rem;
+  }
+  .plate {
+    max-width: 15rem;
+  }
+}
+
+/* ── The members' card — the free-download centrepiece (cream linen) ──────── */
+.card-sec {
+  text-align: center;
+}
+
+.mcard {
+  position: relative;
+  background: var(--cream);
+  color: var(--ink);
+  border: 1px solid var(--gold);
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 3.4rem 3rem;
+  text-align: center;
+  box-shadow: 0 40px 90px -40px rgba(0, 0, 0, 0.6);
+}
+
+.mcard::before {
+  content: "";
+  position: absolute;
+  inset: 0.55rem;
+  border: 1px solid var(--gold-soft);
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.mcard .kicker {
+  display: block;
+  color: var(--gold-soft);
+  margin-bottom: 1.1rem;
+}
+
+.mcard .amount {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 4.4rem;
   color: var(--green);
-  margin: 0 0 0.5rem;
+  line-height: 0.9;
+  letter-spacing: -0.02em;
+  margin: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
-  line-height: 1.05;
 }
 
-.getbox .amount-sub {
+.mcard .amount-sub {
   font-family: var(--font-body);
-  font-size: 0.78rem;
   font-weight: 600;
+  font-size: 0.72rem;
+  letter-spacing: 0.24em;
   text-transform: uppercase;
-  letter-spacing: 0.16em;
-  color: var(--muted);
-  margin-top: 0.6rem;
+  color: var(--muted-ink);
+  margin-top: 1rem;
 }
 
-.get-cta {
-  margin: 1.5rem 0 0.6rem;
+.mcard .line {
+  margin: 1.3rem auto 0;
+  max-width: 26rem;
+  font-size: 1.02rem;
+  color: var(--ink);
+}
+
+.mcard .get-cta {
+  margin: 2rem 0 0;
+}
+
+.mcard .cta {
+  background: var(--green);
+  color: var(--ivory);
+  border-color: var(--green);
+}
+
+.mcard .cta:hover {
+  background: var(--green-deep);
+  color: var(--gold-bright);
+  border-color: var(--green-deep);
+}
+
+.mcard .fine {
+  margin: 1.6rem auto 0;
+  max-width: 30rem;
+  color: var(--muted-ink);
+}
+
+/* ── Optional email opt-in — quiet, never a wall ──────────────────────────── */
+.optin {
+  text-align: center;
+  margin-top: 2.2rem;
+}
+
+.optin .fine {
+  font-size: 1rem;
+  color: var(--muted-ivory);
+}
+
+.optin a {
+  color: var(--gold-bright);
+  text-underline-offset: 3px;
 }
 
 .fine {
   font-size: 0.9rem;
-  color: var(--muted);
+  color: var(--muted-ivory);
   line-height: 1.55;
-}
-
-/* ── Optional email opt-in ────────────────────────────────────────────────── */
-.optin {
-  text-align: center;
-  margin-top: 1.75rem;
-}
-
-.optin a {
-  color: var(--purple);
 }
 
 /* :not([hidden]) so the `hidden` attribute (collapsed until the optional
@@ -245,62 +481,88 @@ ul.inside li::before {
   gap: 0.5rem;
   justify-content: center;
   align-items: center;
-  margin-top: 1rem;
+  margin: 1.1rem 0 0.4rem;
 }
 
 #optin-form label {
   font-size: 0.85rem;
-  color: var(--muted);
+  color: var(--muted-ivory);
 }
 
 #optin-form input {
   font-family: var(--font-body);
   font-size: 1rem;
-  padding: 0.6rem 0.85rem;
-  border: 1px solid var(--gold-soft);
+  padding: 0.65rem 0.9rem;
+  border: 1px solid var(--hair);
   border-radius: 2px;
-  background: var(--cream);
-  color: var(--ink);
+  background: rgba(250, 246, 236, 0.06);
+  color: var(--ivory);
+}
+
+#optin-form input::placeholder {
+  color: rgba(203, 214, 199, 0.6);
 }
 
 #optin-form input:focus {
   outline: none;
-  border-color: var(--green);
+  border-color: var(--gold-bright);
 }
 
 #optin-form button {
   font-family: var(--font-body);
-  font-size: 0.85rem;
-  letter-spacing: 0.06em;
+  font-weight: 600;
+  font-size: 0.82rem;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
-  padding: 0.6rem 1.4rem;
-  border: 1px solid var(--green);
+  padding: 0.7rem 1.5rem;
+  border: 1px solid var(--gold-bright);
   border-radius: 2px;
-  background: var(--green);
-  color: var(--ivory);
+  background: var(--ivory);
+  color: var(--green);
   cursor: pointer;
-  transition: background 0.18s ease, border-color 0.18s ease;
+  transition: background 0.2s ease, color 0.2s ease;
 }
 
 #optin-form button:hover {
-  background: var(--green-deep);
-  border-color: var(--gold);
+  background: var(--gold-bright);
+  color: var(--green-deep);
 }
 
-/* ── Compliance disclosure — quiet cream panel, framed in gold hairline ───── */
+/* ── Compliance disclosure — a quiet framed note above the colophon ───────── */
 .disclosure {
-  max-width: 36rem;
-  margin: 0 auto 1.25rem;
-  background: var(--cream);
-  border: 1px solid var(--gold-soft);
-  border-radius: 3px;
-  padding: 1rem 1.4rem;
-  text-align: left;
-  font-size: 0.9rem;
-  line-height: 1.55;
-  color: var(--muted);
+  max-width: 40rem;
+  margin: 0 auto 1.6rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: center;
+  font-size: 0.96rem;
+  line-height: 1.62;
+  color: var(--muted-ivory);
 }
 
 .disclosure strong {
-  color: var(--ink);
+  color: var(--ivory);
+}
+
+@media (max-width: 560px) {
+  .storefront-hero {
+    padding-top: 2.4rem;
+  }
+  main {
+    padding: 0 1.4rem;
+  }
+  .storefront-section {
+    padding: 3.2rem 0;
+  }
+  .quote-sec {
+    padding: 3.2rem 1.4rem;
+  }
+  .linen,
+  .mcard {
+    padding: 2.4rem 1.5rem;
+  }
+  .mcard .amount {
+    font-size: 3.4rem;
+  }
 }

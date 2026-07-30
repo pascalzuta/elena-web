@@ -1,26 +1,33 @@
 /* ─────────────────────────────────────────────────────────────────────────────
-   Elena — shared styles. Design system: DESIGN.md ("Wimbledon, not a sports
-   bar"). Deep tennis-lawn green + rich purple on warm ivory, gold hairline
-   accents, classical serif type. Tokens here are the single source of truth for
-   the site; reset.css reuses them and the PDF typesetter mirrors them.
+   Elena — shared styles. Design system: DESIGN.md — "The Members' Club": a
+   deep-green *drenched* heritage surface, ivory + brass-gold, classical serif
+   type. The whole site sits on green; warm cream "linen" panels are the
+   contrast moments. Tokens here are the single source of truth; reset.css reuses
+   them and the PDF typesetter mirrors them.
    ──────────────────────────────────────────────────────────────────────────── */
 :root {
-  /* Anchors */
+  /* Green — the drenched ground */
   --green: #0b4429;
-  --green-deep: #082f1d;
+  --green-deep: #072617;
+  --green-lift: #0f5334;
+  /* Purple — the deep guest accent */
   --purple: #3e1e5b;
-  --purple-soft: #5a3a78;
-  /* Grounds */
+  --purple-soft: #7a5c9e;
+  /* Warm grounds for the linen contrast panels */
   --ivory: #faf6ec;
   --cream: #fffdf7;
-  /* Accents */
-  --gold: #b08d4c;
-  --gold-soft: #d8c9a6;
-  /* Type */
-  --ink: #1e241c;
-  --muted: #6b6357;
+  /* Brass-gold — the thread that runs through everything */
+  --gold: #c4a25e;
+  --gold-bright: #d8bc7e;
+  --gold-soft: #8f7a4e;
+  /* Text */
+  --ink: #20261c; /* body text on cream panels */
+  --muted-ivory: #cbd6c7; /* body text on green */
+  --muted-ink: #5c554a; /* secondary text on cream panels */
+  --hair: rgba(196, 162, 94, 0.34); /* brass hairline on green */
 
   /* Back-compat aliases (older rules / any stray references) */
+  --muted: var(--muted-ivory);
   --grass: var(--green);
   --clay: var(--gold);
   --line-white: var(--ivory);
@@ -31,48 +38,84 @@
   --measure: 42rem;
 
   font-family: var(--font-body);
-  color-scheme: light;
+  color-scheme: dark;
 }
 
 * {
   box-sizing: border-box;
 }
 
-body {
-  margin: 0;
-  color: var(--ink);
-  background: var(--ivory);
-  font-family: var(--font-body);
-  font-size: 1.125rem;
-  line-height: 1.68;
+html {
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+  overflow-x: hidden;
 }
 
-/* ── Header: a quiet championship-programme masthead ──────────────────────── */
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--ivory);
+  background: #0b4429;
+  background:
+    radial-gradient(140% 42% at 50% 0%, #17603d 0%, rgba(15, 83, 52, 0) 60%),
+    linear-gradient(180deg, #0d4e30 0%, #0b4429 30%, #082a1b 100%);
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+  font-family: var(--font-body);
+  font-size: 1.14rem;
+  line-height: 1.7;
+  font-feature-settings: "kern" 1, "liga" 1, "onum" 1;
+}
+
+em {
+  font-style: italic;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+/* ── Header: a drenched club masthead over a brass hairline ────────────────── */
 .site-header {
-  padding: 1.5rem 2rem 1.25rem;
+  padding: 2rem 2rem 1.5rem;
   text-align: center;
-  background: var(--ivory);
-  border-bottom: 1px solid var(--gold-soft);
+}
+
+.site-header::after {
+  content: "";
+  display: block;
+  height: 1px;
+  max-width: 72rem;
+  margin: 1.5rem auto -1.5rem;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  opacity: 0.6;
 }
 
 .wordmark {
   display: inline-block;
   font-family: var(--font-display);
-  font-size: 1.6rem;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  color: var(--green);
+  font-size: 1.7rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: var(--ivory);
   text-decoration: none;
-  padding-bottom: 0.3rem;
-  border-bottom: 1px solid var(--gold);
 }
 
 main {
   max-width: var(--measure);
   margin: 0 auto;
   padding: 3.5rem 1.5rem;
+}
+
+/* ── Kicker: the members'-programme label voice ───────────────────────────── */
+.kicker {
+  margin: 0 0 1rem;
+  font-family: var(--font-body);
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.26em;
+  color: var(--gold-bright);
 }
 
 /* ── Hero ──────────────────────────────────────────────────────────────────── */
@@ -83,22 +126,33 @@ main {
 .hero h1 {
   font-family: var(--font-display);
   font-weight: 600;
-  font-size: clamp(2.4rem, 6vw, 3.4rem);
-  line-height: 1.14;
-  letter-spacing: -0.005em;
-  margin: 0 0 1.25rem;
-  color: var(--ink);
+  font-size: clamp(2.6rem, 6.5vw, 3.8rem);
+  line-height: 1.06;
+  letter-spacing: -0.015em;
+  margin: 0 0 1.4rem;
+  color: var(--ivory);
+  text-wrap: balance;
+}
+
+.hero h1 em {
+  color: var(--gold-bright);
+  font-style: italic;
 }
 
 .tagline {
-  color: var(--muted);
-  font-size: 1.2rem;
-  line-height: 1.6;
+  color: var(--muted-ivory);
+  font-size: 1.24rem;
+  line-height: 1.62;
   max-width: 34rem;
   margin: 0 auto 3rem;
 }
 
-/* Homepage promo (injected by main.js when the funnel is live). */
+.tagline b {
+  color: var(--ivory);
+  font-weight: 500;
+}
+
+/* Homepage promo — a brass-outline members' pill (injected by main.js). */
 .home-promo {
   margin-top: 2rem;
 }
@@ -106,76 +160,100 @@ main {
 .home-promo a {
   display: inline-block;
   font-family: var(--font-body);
-  font-size: 0.95rem;
-  letter-spacing: 0.02em;
-  color: var(--purple);
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gold-bright);
   text-decoration: none;
-  padding: 0.6rem 1.4rem;
+  padding: 0.85rem 1.9rem;
   border: 1px solid var(--gold-soft);
-  border-radius: 2px;
-  background: var(--cream);
-  transition: border-color 0.18s ease, color 0.18s ease;
+  background: rgba(196, 162, 94, 0.06);
+  transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
 }
 
 .home-promo a:hover {
-  color: var(--green);
-  border-color: var(--gold);
+  color: var(--green-deep);
+  background: var(--gold-bright);
+  border-color: var(--gold-bright);
 }
 
-/* ── Advice card (homepage) — purple as the accent guest ──────────────────── */
+/* ── Advice card (homepage) — a cream "linen" contrast panel ──────────────── */
 .advice-card {
+  position: relative;
   background: var(--cream);
-  border: 1px solid var(--gold-soft);
-  border-top: 3px solid var(--purple);
-  border-radius: 3px;
-  padding: 2rem 2.25rem 1.75rem;
+  color: var(--ink);
+  border: 1px solid var(--gold);
+  padding: 3rem 2.75rem 2.5rem;
   text-align: center;
+  box-shadow: 0 30px 70px -30px rgba(0, 0, 0, 0.55);
+}
+
+.advice-card::before {
+  content: "";
+  position: absolute;
+  inset: 0.55rem;
+  border: 1px solid var(--gold-soft);
+  opacity: 0.5;
+  pointer-events: none;
 }
 
 .advice-card h2 {
-  margin: 0 0 1rem;
+  margin: 0 0 1.2rem;
   font-family: var(--font-body);
-  font-size: 0.8rem;
+  font-size: 0.76rem;
   font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.2em;
-  color: var(--muted);
+  letter-spacing: 0.24em;
+  color: var(--gold-soft);
 }
 
 .advice-card blockquote {
-  margin: 0 0 1.75rem;
+  margin: 0 0 1.9rem;
   font-family: var(--font-display);
-  font-size: 1.5rem;
-  line-height: 1.35;
+  font-size: clamp(1.35rem, 3vw, 1.7rem);
+  line-height: 1.38;
   font-style: italic;
-  color: var(--ink);
+  color: var(--green);
 }
 
 .advice-card button {
   font-family: var(--font-body);
-  font-size: 0.9rem;
-  letter-spacing: 0.08em;
+  font-size: 0.86rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
-  padding: 0.65rem 1.6rem;
+  padding: 0.9rem 2rem;
   border: 1px solid var(--green);
-  border-radius: 2px;
   background: var(--green);
   color: var(--ivory);
   cursor: pointer;
-  transition: background 0.18s ease, border-color 0.18s ease;
+  transition: background 0.2s ease, color 0.2s ease;
 }
 
 .advice-card button:hover {
   background: var(--green-deep);
-  border-color: var(--gold);
+  color: var(--gold-bright);
 }
 
 /* ── Footer ────────────────────────────────────────────────────────────────── */
 .site-footer {
   text-align: center;
-  color: var(--muted);
-  font-size: 0.9rem;
-  padding: 2.5rem 1.5rem 3rem;
+  color: var(--muted-ivory);
+  font-size: 0.98rem;
+  padding: 3rem 1.5rem 4rem;
   margin-top: 2rem;
-  border-top: 1px solid var(--gold-soft);
+  border-top: 1px solid var(--hair);
+}
+
+.site-footer .colophon {
+  font-family: var(--font-body);
+  font-style: italic;
+}
+
+.site-footer .colophon .mk {
+  font-family: var(--font-display);
+  font-style: normal;
+  font-weight: 700;
+  color: var(--gold-bright);
 }

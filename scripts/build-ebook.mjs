@@ -16,20 +16,28 @@ import { BOOK } from "./ebook-content.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 
-// ── Brand palette (mirrors DESIGN.md / src/style.css) ─────────────────────────
-// "Wimbledon, not a sports bar": lawn-green + purple on warm ivory, gold
-// hairline accents. GRASS = green (primary), CLAY repurposed to GOLD (hairline
-// rules, small-caps labels, accent bars), PURPLE the secondary anchor. Keeping
-// the GRASS/CLAY names avoids churn in the drawing code below.
-const INK = [0.118, 0.141, 0.11]; // #1E241C
-const GRASS = [0.043, 0.267, 0.161]; // #0B4429 lawn green
-const GREEN_DEEP = [0.031, 0.184, 0.114]; // #082F1D
-const PURPLE = [0.243, 0.118, 0.357]; // #3E1E5B
-const CLAY = [0.69, 0.553, 0.298]; // #B08D4C gold — the accent thread
-const MUTED = [0.42, 0.388, 0.341]; // #6B6357
-const PAPER = [0.98, 0.965, 0.925]; // #FAF6EC ivory ground
-const BOX = [0.949, 0.918, 0.847]; // #F2EAD8 warm cream panel
-const LINE = [0.847, 0.788, 0.651]; // #D8C9A6 gold-soft hairline
+// ── Brand palette — "The Members' Club" (mirrors DESIGN.md / src/style.css) ────
+// The page ground is deep lawn-green; text is ivory + brass-gold. Cream "linen"
+// panels — the "Today's Reset" boxes, the Reset Card, and the loop-back plate —
+// are the contrast moments, carrying dark ink on near-white. GRASS stays green
+// (page ground and on-cream accents); CLAY stays the brass thread; the ivory/
+// gold-bright/muted-ivory tokens are the on-green text set.
+const INK = [0.125, 0.149, 0.11]; // #20261C — text on cream panels
+const IVORY = [0.98, 0.965, 0.925]; // #FAF6EC — primary text on green
+const MUTED_IVORY = [0.796, 0.839, 0.78]; // #CBD6C7 — labels/captions on green
+const MUTED_INK = [0.361, 0.333, 0.29]; // #5C554A — secondary text on cream
+const GRASS = [0.043, 0.267, 0.161]; // #0B4429 lawn green — the page ground
+const GREEN_DEEP = [0.027, 0.149, 0.09]; // #072617 deeper inset fills
+const GREEN_LIFT = [0.059, 0.325, 0.204]; // #0F5334 lifted panel
+const PURPLE = [0.243, 0.118, 0.357]; // #3E1E5B the deep guest accent
+const GOLD = [0.769, 0.635, 0.369]; // #C4A25E — the brass thread
+const GOLD_BRIGHT = [0.847, 0.737, 0.494]; // #D8BC7E — bright brass, on green
+const CLAY = GOLD; // legacy alias for the accent thread
+const BOX = [0.949, 0.918, 0.847]; // #F2EAD8 warm cream linen panel
+const CREAM = [1, 0.992, 0.969]; // #FFFDF7 near-white panel
+const LINE = [0.847, 0.788, 0.651]; // #D8C9A6 gold hairline on cream
+const HAIR = [0.435, 0.365, 0.204]; // dim brass hairline on green
+const PAPER = [0.043, 0.267, 0.161]; // page ground — the drenched green
 const WHITE = [1, 1, 1];
 
 // ── Page geometry — narrow, phone-readable workbook ──────────────────────────
@@ -249,72 +257,73 @@ function measureBlock(blockOrRuns, size, leading, maxWidth) {
 // Build the document
 // ═════════════════════════════════════════════════════════════════════════════
 
-// ── Cover — a championship-programme masthead over ivory ─────────────────────
+// ── Cover — the members'-club masthead, drenched in green ────────────────────
 newPage();
-// Green masthead band with the Elena wordmark and a gold hairline monogram.
-rect(0, 0, PW, 132, { fill: GRASS });
-text(MARGIN, 66, "ELENA", { font: FONT.bold, size: 17, color: WHITE });
-line(MARGIN, 80, MARGIN + 38, 80, CLAY, 1);
-text(MARGIN, 104, "Life advice, derived from tennis.", { font: FONT.italic, size: 11, color: [0.9, 0.94, 0.9] });
-// Understated gold hairline ring (a ball abstracted to a monogram), not a gimmick.
-circle(PW - MARGIN - 22, 66, 21, { stroke: CLAY, lineWidth: 1 });
-line(PW - MARGIN - 43, 66, PW - MARGIN - 1, 66, CLAY, 0.6);
+// Masthead: ivory wordmark, brass hairline, italic mission line.
+text(MARGIN, 62, "ELENA", { font: FONT.bold, size: 17, color: IVORY });
+line(MARGIN, 76, MARGIN + 38, 76, GOLD, 1);
+text(MARGIN, 100, "Life advice, derived from tennis.", { font: FONT.italic, size: 11, color: MUTED_IVORY });
+// Understated gold hairline ring (a ball abstracted to a crest), not a gimmick.
+circle(PW - MARGIN - 22, 62, 21, { stroke: GOLD_BRIGHT, lineWidth: 1 });
+line(PW - MARGIN - 43, 62, PW - MARGIN - 1, 62, GOLD_BRIGHT, 0.6);
+// Brass rule closing the masthead.
+line(MARGIN, 124, PW - MARGIN, 124, HAIR, 0.75);
 
 // Small-caps kicker + centered gold "baseline" rule.
-textCentered(PW / 2, 236, "A 30-DAY BETWEEN-POINTS PRACTICE", { font: FONT.sans, size: 9, color: CLAY });
-line(PW / 2 - 20, 252, PW / 2 + 20, 252, CLAY, 1);
+textCentered(PW / 2, 236, "A 30-DAY BETWEEN-POINTS PRACTICE", { font: FONT.sans, size: 9, color: GOLD_BRIGHT });
+line(PW / 2 - 20, 252, PW / 2 + 20, 252, GOLD, 1);
 
-// Title block.
+// Title block — ivory display over green.
 let ty = 306;
 for (const part of ["The Mental", "Game Reset"]) {
-  textCentered(PW / 2, ty, part, { font: FONT.bold, size: 42, color: INK });
+  textCentered(PW / 2, ty, part, { font: FONT.bold, size: 42, color: IVORY });
   ty += 48;
 }
 ty += 14;
-textCentered(PW / 2, ty, BOOK.subtitle, { font: FONT.italic, size: 15, color: PURPLE });
+textCentered(PW / 2, ty, BOOK.subtitle, { font: FONT.italic, size: 15, color: GOLD_BRIGHT });
 
 // Edition pill — purple anchor, ivory text.
 const pillW = 176;
 const pillX = PW / 2 - pillW / 2;
 rect(pillX, 430, pillW, 30, { fill: PURPLE });
-textCentered(PW / 2, 449, BOOK.edition.toUpperCase(), { font: FONT.sans, size: 10, color: WHITE });
+textCentered(PW / 2, 449, BOOK.edition.toUpperCase(), { font: FONT.sans, size: 10, color: IVORY });
 
 // Promise on the cover.
 cursor = 500;
-paragraph(BOOK.promise, { size: 12.5, leading: 19, color: INK, gap: 0 });
+paragraph(BOOK.promise, { size: 12.5, leading: 19, color: IVORY, gap: 0 });
 
 // Footer hairline + wordline.
-line(MARGIN, PH - 60, PW - MARGIN, PH - 60, LINE, 0.75);
-textCentered(PW / 2, PH - 44, "elena · the between-points routine", { font: FONT.roman, size: 9.5, color: MUTED });
+line(MARGIN, PH - 60, PW - MARGIN, PH - 60, HAIR, 0.75);
+textCentered(PW / 2, PH - 44, "elena · the between-points routine", { font: FONT.roman, size: 9.5, color: MUTED_IVORY });
 
 // ── Front matter: scope / disclosure ─────────────────────────────────────────
 newPage();
 cursor = CONTENT_TOP + 20;
-text(MARGIN, cursor, BOOK.scope.heading, { font: FONT.bold, size: 20, color: GRASS });
+text(MARGIN, cursor, BOOK.scope.heading, { font: FONT.bold, size: 20, color: IVORY });
 cursor += 6;
-line(MARGIN, cursor + 4, MARGIN + 40, cursor + 4, CLAY, 2);
+line(MARGIN, cursor + 4, MARGIN + 40, cursor + 4, GOLD, 2);
 cursor += 24;
-for (const p of BOOK.scope.body) paragraph(p, { size: 11.5, leading: 17, color: INK, gap: 12 });
+for (const p of BOOK.scope.body) paragraph(p, { size: 11.5, leading: 17, color: IVORY, gap: 12 });
 
 // ── Chapters ─────────────────────────────────────────────────────────────────
 for (const ch of BOOK.chapters) {
   newPage();
   // Programme-style top hairline framing the movement/day header.
-  line(MARGIN, CONTENT_TOP, PW - MARGIN, CONTENT_TOP, LINE, 0.75);
+  line(MARGIN, CONTENT_TOP, PW - MARGIN, CONTENT_TOP, HAIR, 0.75);
   cursor = CONTENT_TOP + 22;
-  // Movement (gold small-caps) and day sit on one baseline, left and right.
-  text(MARGIN, cursor, ch.movement.toUpperCase(), { font: FONT.sans, size: 9, color: CLAY });
+  // Movement (bright brass small-caps) and day sit on one baseline, left and right.
+  text(MARGIN, cursor, ch.movement.toUpperCase(), { font: FONT.sans, size: 9, color: GOLD_BRIGHT });
   const dayLabel = ch.day.toUpperCase();
   const dayW = runWidth(dayLabel, 9, FONT.sans);
-  text(PW - MARGIN - dayW, cursor, dayLabel, { font: FONT.sans, size: 9, color: MUTED });
+  text(PW - MARGIN - dayW, cursor, dayLabel, { font: FONT.sans, size: 9, color: MUTED_IVORY });
   cursor += 34;
-  // Title (may wrap).
-  paragraph([{ t: ch.title, b: true }], { size: 25, leading: 29, color: INK, gap: 10 });
-  line(MARGIN, cursor, MARGIN + 40, cursor, CLAY, 1);
+  // Title (may wrap) — ivory display.
+  paragraph([{ t: ch.title, b: true }], { size: 25, leading: 29, color: IVORY, gap: 10 });
+  line(MARGIN, cursor, MARGIN + 40, cursor, GOLD, 1);
   cursor += 18;
 
   for (const block of ch.blocks) {
-    paragraph(block, { size: 11.5, leading: 17.5, color: INK, gap: 9 });
+    paragraph(block, { size: 11.5, leading: 17.5, color: IVORY, gap: 9 });
   }
 
   // "Today's Reset" box — pre-measured so it never splits awkwardly.
@@ -332,8 +341,8 @@ for (const ch of BOOK.chapters) {
       cursor = CONTENT_TOP;
     }
     const boxTop = cursor;
-    rect(MARGIN, boxTop, CW, boxH, { fill: BOX });
-    rect(MARGIN, boxTop, 4, boxH, { fill: CLAY }); // accent bar
+    rect(MARGIN, boxTop, CW, boxH, { fill: BOX, stroke: GOLD, lineWidth: 0.75 });
+    rect(MARGIN, boxTop, 4, boxH, { fill: GOLD }); // brass accent bar
     cursor = boxTop + pad + 12;
     text(MARGIN + pad, cursor, ch.resetBox.label.toUpperCase(), { font: FONT.sans, size: 11, color: GRASS });
     cursor += 12;
@@ -354,16 +363,19 @@ for (const ch of BOOK.chapters) {
 // ── The Reset Card ───────────────────────────────────────────────────────────
 newPage();
 const rc = BOOK.resetCard;
+// Orienting brass kicker on the green, above the linen card.
+textCentered(PW / 2, CONTENT_TOP + 4, "THE RESET CARD", { font: FONT.sans, size: 9, color: GOLD_BRIGHT });
 const cardX = MARGIN;
 const cardY = CONTENT_TOP + 20;
 const cardW = CW;
 const cardH = 360;
-rect(cardX, cardY, cardW, cardH, { fill: WHITE, stroke: LINE, lineWidth: 1.5 });
+// The card is a cream linen panel framed in brass — the keep-forever artifact.
+rect(cardX, cardY, cardW, cardH, { fill: CREAM, stroke: GOLD, lineWidth: 1.25 });
 rect(cardX, cardY, cardW, 6, { fill: GRASS });
 let cy = cardY + 44;
 textCentered(PW / 2, cy, rc.title, { font: FONT.bold, size: 22, color: INK });
 cy += 22;
-textCentered(PW / 2, cy, rc.subtitle, { font: FONT.italic, size: 11, color: MUTED });
+textCentered(PW / 2, cy, rc.subtitle, { font: FONT.italic, size: 11, color: MUTED_INK });
 cy += 34;
 let stepNo = 1;
 for (const step of rc.steps) {
@@ -399,23 +411,24 @@ for (const q of rc.questions) {
 newPage();
 const lb = BOOK.loopBack;
 cursor = CONTENT_TOP + 20;
-text(MARGIN, cursor, lb.heading, { font: FONT.bold, size: 20, color: GRASS });
+text(MARGIN, cursor, lb.heading, { font: FONT.bold, size: 20, color: IVORY });
 cursor += 6;
-line(MARGIN, cursor + 4, MARGIN + 40, cursor + 4, CLAY, 2);
+line(MARGIN, cursor + 4, MARGIN + 40, cursor + 4, GOLD, 2);
 cursor += 26;
-for (const p of lb.body) paragraph(p, { size: 11.5, leading: 17.5, color: INK, gap: 11 });
+for (const p of lb.body) paragraph(p, { size: 11.5, leading: 17.5, color: IVORY, gap: 11 });
 
 cursor += 20;
 const ctaH = 92;
 if (cursor + ctaH < CONTENT_BOTTOM) {
   const bt = cursor;
-  rect(MARGIN, bt, CW, ctaH, { fill: GRASS });
-  textCentered(PW / 2, bt + 34, lb.ctaLabel, { font: FONT.sans, size: 13, color: WHITE });
-  textCentered(PW / 2, bt + 58, lb.ctaHandle, { font: FONT.italic, size: 12, color: [0.9, 0.94, 0.9] });
+  // A deeper-green members' plate, framed in brass.
+  rect(MARGIN, bt, CW, ctaH, { fill: GREEN_DEEP, stroke: GOLD, lineWidth: 1 });
+  textCentered(PW / 2, bt + 34, lb.ctaLabel, { font: FONT.sans, size: 13, color: IVORY });
+  textCentered(PW / 2, bt + 58, lb.ctaHandle, { font: FONT.italic, size: 12, color: GOLD_BRIGHT });
   cursor = bt + ctaH + 30;
 }
-textCentered(PW / 2, cursor + 6, lb.signoff, { font: FONT.italic, size: 12, color: MUTED });
-textCentered(PW / 2, PH - 46, "© Elena · The Mental Game Reset", { font: FONT.roman, size: 9.5, color: MUTED });
+textCentered(PW / 2, cursor + 6, lb.signoff, { font: FONT.italic, size: 12, color: MUTED_IVORY });
+textCentered(PW / 2, PH - 46, "© Elena · The Mental Game Reset", { font: FONT.roman, size: 9.5, color: MUTED_IVORY });
 
 // ═════════════════════════════════════════════════════════════════════════════
 // Serialize
