@@ -1,23 +1,206 @@
 // Source content for the "The Mental Game Reset" ebook PDF.
 //
-// This is the SWAP POINT for the manuscript. Right now it carries the front
-// matter, the fully-written Day 1 chapter (from FIR-24 `ebook-concept` §7 —
-// publish-ready and doubling as the free lead magnet), the printable Reset
-// Card, and the loop-back page. When the Head of Content's full manuscript
-// lands (sibling FIR-68 child issue, doc `manuscript`), replace/extend the
-// `chapters` array here and re-run `npm run build:ebook` — the typesetter in
-// build-ebook.mjs and the served download path do not change.
+// SWAP POINT for the manuscript. The full, finished 30-day manuscript lives
+// beside this file as `scripts/manuscript.md` (the canonical source, kept in
+// sync with the Head of Content's `manuscript` doc on the FIR-68 ebook issue).
+// This module parses that markdown into the `BOOK` structure the typesetter in
+// build-ebook.mjs consumes, and layers on the hand-tuned, design-critical bits
+// (cover promise, the verbatim compliance scope page, the printable Reset Card,
+// and the in-book loop-back plate) that are not part of the reading text.
 //
-// Kept as plain data (no markup, no framework) so it ports cleanly, same as
-// src/advice.js. Compliance: nothing here promises a health outcome; the
-// scope note mirrors the storefront disclosure byte-for-byte.
+// To ship a content revision: replace `scripts/manuscript.md` and re-run
+// `npm run build:ebook`. The parser and the typesetter do not change.
+//
+// Zero dependencies: the parser is plain string handling, matching the zero-dep
+// ethos of build-ebook.mjs. Kept framework-free so it ports as cleanly as
+// src/advice.js. Compliance: the scope page mirrors the storefront disclosure
+// byte-for-byte; nothing here promises a health outcome.
+
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const here = dirname(fileURLToPath(import.meta.url));
+const MANUSCRIPT = readFileSync(join(here, "manuscript.md"), "utf8");
+
+// ── Inline markup → runs ─────────────────────────────────────────────────────
+// Turns a paragraph of markdown-ish text into what the typesetter wants: a plain
+// string when there is no emphasis, or an array of runs [{ t, b?, i? }] carrying
+// **bold** and *italic* spans (e.g. the "Breath. / Reset. / Refocus." lead-ins).
+function inline(str) {
+  const runs = [];
+  let plain = "";
+  let i = 0;
+  const flush = () => {
+    if (plain) {
+      runs.push({ t: plain });
+      plain = "";
+    }
+  };
+  while (i < str.length) {
+    if (str.startsWith("**", i)) {
+      const end = str.indexOf("**", i + 2);
+      if (end !== -1) {
+        flush();
+        runs.push({ t: str.slice(i + 2, end), b: true });
+        i = end + 2;
+        continue;
+      }
+    }
+    if (str[i] === "*") {
+      const end = str.indexOf("*", i + 1);
+      if (end !== -1) {
+        flush();
+        runs.push({ t: str.slice(i + 1, end), i: true });
+        i = end + 1;
+        continue;
+      }
+    }
+    plain += str[i++];
+  }
+  flush();
+  if (runs.length === 0) return "";
+  if (runs.length === 1 && !runs[0].b && !runs[0].i) return runs[0].t;
+  return runs;
+}
+
+// ── Manuscript parser ────────────────────────────────────────────────────────
+// A small line-oriented state machine. It pulls out exactly the reading text the
+// PDF renders as flowing pages: the "How to Use This Book" front-matter page, the
+// thirty day chapters (each with its The Point / The Court / What It Means
+// sub-sections, its "Today's Reset" box, and Elena's closing line), and the
+// epilogue. The title page, the standalone Reset Card, and the "Keep Playing"
+// page are supplied as hand-tuned data below, so they are skipped here.
+function parseManuscript(md) {
+  const chapters = [];
+  const frontMatter = [];
+  let epilogue = null;
+
+  let currentMovement = null;
+  let pendingBlurb = null; // movement descriptor, assigned to that movement's first day
+  let chapter = null;
+  let target = null; // array we push paragraphs into, or "blurb", or null (skip)
+
+  let buffer = "";
+  const flushPara = () => {
+    const text = buffer.trim().replace(/\s+/g, " ");
+    buffer = "";
+    if (!text) return;
+    if (target === "blurb") {
+      pendingBlurb = text.replace(/^\*|\*$/g, "").trim();
+      return;
+    }
+    if (Array.isArray(target)) target.push(inline(text));
+  };
+
+  for (const raw of md.split("\n")) {
+    const line = raw.replace(/\s+$/, ""); // drop trailing spaces (md hard breaks)
+
+    const h1 = /^# (.+)$/.exec(line);
+    if (h1) {
+      flushPara();
+      const title = h1[1].trim();
+      if (title.startsWith("Movement")) {
+        currentMovement = title;
+        pendingBlurb = null;
+        chapter = null;
+        target = "blurb";
+      } else if (title.startsWith("Epilogue")) {
+        epilogue = { heading: title.replace(/^Epilogue\s*[—-]\s*/, ""), blocks: [] };
+        chapter = null;
+        target = epilogue.blocks;
+      } else {
+        // Title page, Reset Card, Keep Playing — provided as data below.
+        chapter = null;
+        target = null;
+      }
+      continue;
+    }
+
+    const h2 = /^## (.+)$/.exec(line);
+    if (h2) {
+      flushPara();
+      const heading = h2[1].trim();
+      if (/^Day\s/.test(heading)) {
+        const dash = heading.indexOf(" — ");
+        const day = dash === -1 ? heading : heading.slice(0, dash);
+        const title = dash === -1 ? "" : heading.slice(dash + 3);
+        chapter = { movement: currentMovement, day, title, blocks: [], resetBox: null, closing: null };
+        if (pendingBlurb) {
+          chapter.movementBlurb = pendingBlurb;
+          pendingBlurb = null;
+        }
+        chapters.push(chapter);
+        target = chapter.blocks;
+      } else if (heading === "How to Use This Book") {
+        const page = { heading, blocks: [] };
+        frontMatter.push(page);
+        chapter = null;
+        target = page.blocks;
+      } else {
+        // Subtitle line, "Before You Step on Court" (its disclaimer is already
+        // carried verbatim by the scope page below) — skip.
+        chapter = null;
+        target = null;
+      }
+      continue;
+    }
+
+    const h3 = /^### (.+)$/.exec(line);
+    if (h3) {
+      flushPara();
+      const heading = h3[1].trim();
+      if (chapter) {
+        if (/^Today.?s Reset$/.test(heading)) {
+          chapter.resetBox = { label: "Today's Reset", body: [] };
+          target = chapter.resetBox.body;
+        } else {
+          chapter.blocks.push({ h: heading });
+          target = chapter.blocks;
+        }
+      }
+      continue;
+    }
+
+    const quote = /^>\s?(.*)$/.exec(line);
+    if (quote) {
+      flushPara();
+      if (chapter) {
+        let c = quote[1].replace(/\*\*[^*]*\*\*\s*/, ""); // drop the "Elena's Closing Words:" label
+        c = c.trim().replace(/^[“"]/, "").replace(/[”"]$/, "").trim();
+        if (c) chapter.closing = c;
+      }
+      continue;
+    }
+
+    if (line.trim() === "---" || line.trim() === "") {
+      flushPara();
+      continue;
+    }
+
+    // List items are each their own paragraph (keeps the "How to Use" rhythm).
+    if (/^\s*(\d+\.|[-*])\s/.test(line)) {
+      flushPara();
+      buffer = line.trim();
+      flushPara();
+      continue;
+    }
+
+    buffer += (buffer ? " " : "") + line.trim();
+  }
+  flushPara();
+
+  return { chapters, frontMatter, epilogue };
+}
+
+const parsed = parseManuscript(MANUSCRIPT);
 
 export const BOOK = {
   title: "The Mental Game Reset",
   subtitle: "30 Days of Between-Points Thinking",
   author: "Elena",
-  // Marked clearly as the free preview until the full manuscript lands.
-  edition: "Day 1 — free preview",
+  // The download is now the complete book, not a preview.
+  edition: "The complete 30-day practice",
 
   // The one line on the box (ebook-concept §3). A skill you practice, never a
   // guaranteed outcome — this line does compliance work and voice work at once.
@@ -35,61 +218,11 @@ export const BOOK = {
     ],
   },
 
-  chapters: [
-    {
-      movement: "Movement I — The Reset",
-      day: "Day 1",
-      title: "The Twenty-Five Seconds You Already Have",
-      // Each block is a paragraph. A block can be a plain string, or an array
-      // of runs [{ t, b?, i? }] for inline bold/italic (the lead-ins).
-      blocks: [
-        "You said the wrong thing in the meeting at 10:40. It's 3 p.m. You've replayed it maybe sixty times. You've written three apology texts you didn't send. You got none of the afternoon back.",
-        "Here's what I want you to know before anything else: a professional tennis player hits a shot that bad every ninety seconds. All match. For hours. If they carried each one the way you've carried yours since 10:40, they'd lose in an hour and never play again.",
-        "They don't. Not because they don't care — they care more than you can imagine, there's rent riding on it — but because somewhere along the way somebody taught them what to do with the twenty-five seconds after a point ends. And nobody taught you. That's the only difference. Not talent. Not toughness. A routine.",
-        "So let me teach you the routine. It's the whole book, really. Everything else is just practice.",
-        [
-          { t: "Here's what it actually looks like. ", b: true },
-          {
-            t: "A pro loses a point — nets an easy volley, double-faults, gets passed. Watch what they do. They turn their back to the net and walk to the back fence. They look down at their strings and pick at them, straightening one, then another. They breathe out, long. Then they turn around, bounce the ball a few times, and they are ",
-          },
-          { t: "somewhere else now.", i: true },
-          {
-            t: " The last point is gone. Not forgiven — they'll review it tonight. Gone. Filed. It's not in their body anymore.",
-          },
-        ],
-        "Twenty to twenty-five seconds. That's all it takes, because that's all they're given. My old coach Marta used to say the score doesn't care how you feel about the last point — the next ball is coming either way. She was right, and she was talking about your afternoon too.",
-        "You have those twenty-five seconds. You've had them all along. You've just been spending them replaying the point instead of resetting from it. So here's the routine, in three moves, and we'll spend the next twenty-nine days getting good at it.",
-        [
-          { t: "Breath. ", b: true },
-          {
-            t: "One long exhale — longer going out than coming in. That's the move that actually brings your heart rate down; a pro's whole between-points ritual is built around it. You don't have to feel calm. You have to breathe like you're between points, and calmer follows the breath, not the other way around.",
-          },
-        ],
-        [
-          { t: "Reset. ", b: true },
-          {
-            t: "Turn away from it, the way they turn to the fence. Do something small with your hands — straighten the desk, refill the water, wash the mug. That's you fixing your strings. It gives the thought somewhere to go besides another loop.",
-          },
-        ],
-        [
-          { t: "Refocus. ", b: true },
-          {
-            t: "Pick the one next thing. Not the whole afternoon. The one next ball. “Reply to Dana.” “Walk to the car.” One. You can't hit the ball while you're staring at the scoreboard, and you can't start the next thing while you're still playing the 10:40 point.",
-          },
-        ],
-        "That's it. Breath, reset, refocus. It won't erase the mistake — nothing does, and anyone selling you erasure is selling you something. What it does is end the point so you can play the next one. That's not a small thing. That's the whole game.",
-        "We start there.",
-      ],
-      resetBox: {
-        label: "Today's Reset",
-        body: [
-          "The next time something goes sideways today — a snapped reply, a dropped ball, a small one is fine — don't fix your life. Run the routine once.",
-          "Breathe out, long. Reset — turn away, do one small thing with your hands. Refocus — name the one next ball, and go hit it.",
-          "Once. On purpose. That's the whole assignment. Tomorrow we work on the turn.",
-        ],
-      },
-    },
-  ],
+  // The 30 days, the "How to Use" page, and the epilogue come straight from the
+  // manuscript so the reading text has a single source of truth.
+  frontMatter: parsed.frontMatter,
+  chapters: parsed.chapters,
+  epilogue: parsed.epilogue,
 
   // Printable one-page artifact readers keep (ebook-concept §5/§6).
   resetCard: {
@@ -107,17 +240,19 @@ export const BOOK = {
     ],
   },
 
-  // In-book loop back to the funnel (funnel-spec §3.4). Handle is finalized by
-  // the founder/content at launch — kept as a clearly marked placeholder so we
-  // never ship an invented link.
+  // In-book loop back to the funnel (funnel-spec §3.4). This is the full book's
+  // closing invitation — no preview language. The handle is finalized by the
+  // founder / IG account owner at launch; kept as a clearly marked placeholder
+  // so we never ship an invented link. It is a one-line swap once it lands.
   loopBack: {
-    heading: "The next twenty-nine days",
+    heading: "Keep playing with Elena",
     body: [
-      "This is Day 1 — the free preview. The full thirty-day practice takes the same twenty-five-second routine and points it at a different everyday pressure each day: the carried mistake, the harsh inner voice, boundaries, burnout, the bad stretch that won't end.",
-      "It ends where it started: one small thing to do, standing up. A practice, not a pep talk.",
+      "If this book gave you a routine worth keeping, come back to the practice court.",
+      "On Instagram I share short mental-game lessons from fifteen years on tour: the balls you don't have to return, the changeover you're allowed to take, the losing game you need to change, and what to do in the twenty-five seconds after a point goes wrong.",
+      "Follow Elena on Instagram and send me the phrase NEXT POINT in a DM — tell me where you used the reset. Meeting, kitchen, car park, baseline. I read them.",
     ],
     ctaLabel: "Find Elena on Instagram",
     ctaHandle: "@handle — set at launch",
-    signoff: "Play the ball, not the opponent.",
+    signoff: "The book ends here. The practice does not.",
   },
 };

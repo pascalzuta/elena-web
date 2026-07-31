@@ -253,6 +253,23 @@ function measureBlock(blockOrRuns, size, leading, maxWidth) {
   return wrapTokens(runsToTokens(runs, size), maxWidth).length * leading;
 }
 
+// ── A plain flowing text page (scope / front matter / epilogue) ───────────────
+// One heading + a gold rule + flowing paragraphs (strings or runs). Used for the
+// non-chapter reading pages so they share one look.
+function flowPage(heading, blocks, kicker) {
+  newPage();
+  cursor = CONTENT_TOP + 20;
+  if (kicker) {
+    text(MARGIN, cursor, kicker.toUpperCase(), { font: FONT.sans, size: 9, color: GOLD_BRIGHT });
+    cursor += 20;
+  }
+  text(MARGIN, cursor, heading, { font: FONT.bold, size: 20, color: IVORY });
+  cursor += 6;
+  line(MARGIN, cursor + 4, MARGIN + 40, cursor + 4, GOLD, 2);
+  cursor += 24;
+  for (const p of blocks) paragraph(p, { size: 11.5, leading: 17, color: IVORY, gap: 12 });
+}
+
 // ═════════════════════════════════════════════════════════════════════════════
 // Build the document
 // ═════════════════════════════════════════════════════════════════════════════
@@ -305,6 +322,9 @@ line(MARGIN, cursor + 4, MARGIN + 40, cursor + 4, GOLD, 2);
 cursor += 24;
 for (const p of BOOK.scope.body) paragraph(p, { size: 11.5, leading: 17, color: IVORY, gap: 12 });
 
+// ── Front matter from the manuscript (e.g. "How to Use This Book") ────────────
+for (const page of BOOK.frontMatter ?? []) flowPage(page.heading, page.blocks);
+
 // ── Chapters ─────────────────────────────────────────────────────────────────
 for (const ch of BOOK.chapters) {
   newPage();
@@ -316,13 +336,28 @@ for (const ch of BOOK.chapters) {
   const dayLabel = ch.day.toUpperCase();
   const dayW = runWidth(dayLabel, 9, FONT.sans);
   text(PW - MARGIN - dayW, cursor, dayLabel, { font: FONT.sans, size: 9, color: MUTED_IVORY });
-  cursor += 34;
+  // On the first day of a movement, name the arc under the header.
+  if (ch.movementBlurb) {
+    cursor += 16;
+    text(MARGIN, cursor, ch.movementBlurb, { font: FONT.italic, size: 10.5, color: MUTED_IVORY });
+    cursor += 24;
+  } else {
+    cursor += 34;
+  }
   // Title (may wrap) — ivory display.
   paragraph([{ t: ch.title, b: true }], { size: 25, leading: 29, color: IVORY, gap: 10 });
   line(MARGIN, cursor, MARGIN + 40, cursor, GOLD, 1);
   cursor += 18;
 
   for (const block of ch.blocks) {
+    // A { h } block is an in-chapter sub-heading (The Point / The Court / …).
+    if (block && block.h) {
+      ensureSpace(30);
+      cursor += 12;
+      text(MARGIN, cursor, block.h.toUpperCase(), { font: FONT.sans, size: 9, color: GOLD_BRIGHT });
+      cursor += 9;
+      continue;
+    }
     paragraph(block, { size: 11.5, leading: 17.5, color: IVORY, gap: 9 });
   }
 
@@ -358,7 +393,19 @@ for (const ch of BOOK.chapters) {
     }
     cursor = boxTop + boxH + 10;
   }
+
+  // Elena's closing line — a brass pull-quote to end the day.
+  if (ch.closing) {
+    ensureSpace(48);
+    cursor += 16;
+    text(MARGIN, cursor, "ELENA’S CLOSING WORDS", { font: FONT.sans, size: 8.5, color: GOLD_BRIGHT });
+    cursor += 8;
+    paragraph([{ t: `“${ch.closing}”`, i: true }], { size: 12.5, leading: 18, color: GOLD_BRIGHT, gap: 0 });
+  }
 }
+
+// ── Epilogue ─────────────────────────────────────────────────────────────────
+if (BOOK.epilogue) flowPage(BOOK.epilogue.heading, BOOK.epilogue.blocks, "Epilogue");
 
 // ── The Reset Card ───────────────────────────────────────────────────────────
 newPage();
